@@ -1,0 +1,24 @@
+input:
+  path: Data/test_vid_1.mp4
+  output_dir: outputs/run_01
+
+prompts:
+  - apple , Brown Table
+
+thresholds:
+  box: 0.35
+  text: 0.25
+  nms_iou: 0.50
+
+models:
+  #grounding_dino_config: models/GroundingDINO_SwinT_OGC.py
+  #grounding_dino_checkpoint: models/groundingdino_swint_ogc.pth
+  grounding_dino_model_id: IDEA-Research/grounding-dino-tiny
+  sam_checkpoint: models/sam_vit_b_01ec64.pth
+  sam_model_type: vit_b
+  device: cuda
+
+output:
+  save_annotated_media: true
+  save_masks: true
+  json_filename: detections.json

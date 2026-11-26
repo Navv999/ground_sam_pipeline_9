@@ -1,0 +1,8 @@
+models/*.pth
+models/*.pt
+outputs/
+Data/*.mp4
+__pycache__/
+*.pyc
+.venv/
+venv/
