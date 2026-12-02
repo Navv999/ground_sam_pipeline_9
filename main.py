@@ -117,25 +117,8 @@ def main() -> None:
             ):
                 break
 
-        input_info = {
-            "path": str(config.input.path),
-            "type": input_type,
-            "resolution": {
-                "width": source.frame_width,
-                "height": source.frame_height,
-            },
-            "source_fps": source.fps,
-        }
-
-        model_info = {
-            "detector": config.models.grounding_dino_model_id,
-            "segmenter": config.models.sam_checkpoint.name,
-        }
-
         json_path = exporter.write_json(
-            input_info=input_info,
-            model_info=model_info,
-            hardware_info=metrics.hardware_info(),
+            frame_size=source.frame_size,
             performance=metrics.summary_dict(),
         )
 

@@ -113,18 +113,19 @@ class OutputExporter:
 
     def write_json(
         self,
-        input_info: dict,
-        model_info: dict,
-        hardware_info: dict,
+        frame_size: tuple[int, int],
         performance: dict,
     ) -> Path:
-        """Write run metadata, frame results, and metrics to JSON."""
+        """Write input resolution, frame results, and required metrics."""
 
+        width, height = frame_size
         payload = {
-            "input": input_info,
-            "models": model_info,
-            "hardware": hardware_info,
-            "performance": performance,
+            "input": {"resolution": {"width": width, "height": height}},
+            "performance": {
+                "average_fps": performance["average_fps"],
+                "average_inference_time_ms": performance["average_inference_time_ms"],
+                "peak_gpu_memory_mb": performance["peak_gpu_memory_mb"],
+            },
             "frames": self.frames,
         }
 
