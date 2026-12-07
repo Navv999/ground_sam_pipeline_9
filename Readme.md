@@ -72,23 +72,29 @@ CV_Pipeline/
 
 ## Setup
 
-Create and activate a Python environment, then install PyTorch with CUDA support appropriate for your GPU.
+Create and activate a Python environment using your preferred tool, such as Conda or `venv`.
 
-Install application dependencies:
+Install PyTorch and torchvision for your operating system and hardware using the [official PyTorch installation instructions](https://pytorch.org/get-started/locally/). The application also requires OpenCV, PyYAML, Transformers, Pillow, NumPy, and Segment Anything. Use `pycocotools` for COCO evaluation.
 
-```cmd
-pip install opencv-python PyYAML transformers accelerate pillow safetensors
-pip install git+https://github.com/facebookresearch/segment-anything.git
+### SAM checkpoint
+
+1. Download the **ViT-B** checkpoint from the [official Segment Anything repository](https://github.com/facebookresearch/segment-anything).
+2. Place it in the project at `models/sam_vit_b_01ec64.pth`.
+3. Confirm that the YAML configuration points to the checkpoint and matching model type:
+
+```yaml
+models:
+  sam_checkpoint: models/sam_vit_b_01ec64.pth
+  sam_model_type: vit_b
 ```
 
-Download the SAM ViT-B checkpoint:
+If the checkpoint is stored elsewhere, update `sam_checkpoint` accordingly.
 
-```cmd
-if not exist models mkdir models
-curl.exe -L "https://dl.fbaipublicfiles.com/segment_anything/sam_vit_b_01ec64.pth" -o "models\sam_vit_b_01ec64.pth"
-```
+### Grounding DINO
 
-Grounding DINO is loaded through Hugging Face Transformers. The model is downloaded automatically on the first run and then cached locally.
+The default `grounding_dino_model_id` is `IDEA-Research/grounding-dino-tiny`. Transformers downloads the model and processor from [Hugging Face](https://huggingface.co/IDEA-Research/grounding-dino-tiny) on the first run and caches them for later runs. The first download requires network access.
+
+For an offline or restricted environment, obtain the complete model and processor files through an approved source, place them in a local directory, and set `grounding_dino_model_id` to that directory.
 
 ## Configuration
 
@@ -178,32 +184,21 @@ outputs/run_01/
     └── ...
 ```
 
+**Repeated runs:** When the same output directory is reused, matching JSON, annotated-media, and mask filenames are overwritten. Mask files from an earlier run may remain if the new run produces fewer detections. To keep results separate, choose a different `input.output_dir` in the configuration for each run.
+
 ## JSON Output
 
-Each result includes input metadata, selected models, hardware information, performance metrics, per-frame processing time, and detected instances.
+The pipeline exports the input resolution, performance summary, and results for each processed frame.
 
 ```json
 {
   "input": {
-    "path": "Data/test_vid_1.mp4",
-    "type": "video",
     "resolution": {
       "width": 540,
       "height": 960
-    },
-    "source_fps": 25.0
-  },
-  "models": {
-    "detector": "IDEA-Research/grounding-dino-tiny",
-    "segmenter": "sam_vit_b_01ec64.pth"
-  },
-  "hardware": {
-    "device": "cuda",
-    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
-    "cuda_version": "12.8"
+    }
   },
   "performance": {
-    "frames_processed": 10,
     "average_inference_time_ms": 822.26,
     "average_fps": 1.17,
     "peak_gpu_memory_mb": 3504.38
@@ -226,7 +221,7 @@ Each result includes input metadata, selected models, hardware information, perf
 }
 ```
 
-`mask_reference` points to a binary PNG image where white pixels represent the detected instance and black pixels represent the background.
+`bbox_xyxy` contains `[x1, y1, x2, y2]` in original frame pixels. `mask_reference` is relative to the output directory and points to a binary PNG: white pixels represent the instance and black pixels represent the background. Instance IDs are unique only within their frame. If mask saving is disabled, `mask_reference` is omitted.
 
 ## Design Decisions
 
@@ -237,19 +232,6 @@ Each result includes input metadata, selected models, hardware information, perf
 - **Mask PNG references:** binary masks are stored as separate files rather than large raw arrays inside JSON.
 - **Separate exporter:** inference does not perform file I/O, keeping model logic independent from outputs.
 - **Per-frame instance IDs:** simple and sufficient for detection/segmentation output; object tracking is intentionally outside the current scope.
-
-## Performance Result
-
-Tested on:
-
-- GPU: NVIDIA GeForce RTX 5050 Laptop GPU
-- CUDA: 12.8
-- Detector: `IDEA-Research/grounding-dino-tiny`
-- Segmenter: SAM ViT-B
-- Input: `540 × 960` video
-- Average inference time: approximately `822 ms/frame`
-- Average throughput: approximately `1.17 FPS`
-- Peak PyTorch GPU memory: approximately `3504 MB`
 
 ## Limitations
 
