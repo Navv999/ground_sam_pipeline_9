@@ -120,6 +120,12 @@ def main() -> None:
         json_path = exporter.write_json(
             frame_size=source.frame_size,
             performance=metrics.summary_dict(),
+            hardware=metrics.hardware_info(),
+            models={
+                "detector": config.models.grounding_dino_model_id,
+                "segmenter": config.models.sam_checkpoint.name,
+                "segmenter_type": config.models.sam_model_type,
+            },
         )
 
         print("-" * 50)

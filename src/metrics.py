@@ -83,7 +83,6 @@ class MetricsTracker:
     def hardware_info(self) -> dict:
         info = {
             "device": self.device,
-            "pytorch_version": torch.__version__,
         }
 
         if self.track_gpu_memory:

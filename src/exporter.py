@@ -115,12 +115,16 @@ class OutputExporter:
         self,
         frame_size: tuple[int, int],
         performance: dict,
+        hardware: dict,
+        models: dict,
     ) -> Path:
         """Write input resolution, frame results, and required metrics."""
 
         width, height = frame_size
         payload = {
             "input": {"resolution": {"width": width, "height": height}},
+            "models": models,
+            "hardware": hardware,
             "performance": {
                 "average_fps": performance["average_fps"],
                 "average_inference_time_ms": performance["average_inference_time_ms"],
