@@ -74,7 +74,7 @@ CV_Pipeline/
 
 Create and activate a Python environment using your preferred tool, such as Conda or `venv`.
 
-Install PyTorch and torchvision for your operating system and hardware using the [official PyTorch installation instructions](https://pytorch.org/get-started/locally/). The application also requires OpenCV, PyYAML, Transformers, Pillow, NumPy, and Segment Anything. Use `pycocotools` for COCO evaluation.
+Install PyTorch and torchvision for your operating system and hardware using the [official PyTorch installation instructions](https://pytorch.org/get-started/locally/). The application also requires OpenCV, PyYAML, Transformers, Pillow, NumPy, and Segment Anything. 
 
 ### SAM checkpoint
 
@@ -103,7 +103,7 @@ Example `configs/config_1.yaml`:
 ```yaml
 input:
   path: Data/test_vid_1.mp4
-  output_dir: outputs/run_01
+  output_dir: outputs/run_01  #change this for each test run kept manual for 
 
 prompts:
   - apple
@@ -197,6 +197,16 @@ The pipeline exports the input resolution, performance summary, and results for 
       "width": 540,
       "height": 960
     }
+  },
+  "models": {
+    "detector": "IDEA-Research/grounding-dino-tiny",
+    "segmenter": "sam_vit_b_01ec64.pth",
+    "segmenter_type": "vit_b"
+  },
+  "hardware": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "cuda_version": "12.8"
   },
   "performance": {
     "average_inference_time_ms": 822.26,
